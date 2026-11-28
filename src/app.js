@@ -4,6 +4,7 @@ import cookieParser from "cookie-parser";
 import session from "express-session";
 import cors from "cors";
 import multer from "multer";
+import ejs from "ejs";
 
 import products from "./routes/products.js";
 import courses from "./routes/courses.js";
@@ -54,7 +55,6 @@ app.use(cors({origin:"*"}));
 // });
 
 
-
 function isAuthenticated(req,res,next){
       if(new Date().getHours()>=12){ 
           next();
@@ -67,6 +67,11 @@ app.use("/courses",courses);
 app.use("/api",api);
 
 
+/* ejs */
+app.set('view engine', 'ejs');
+app.set('views', path.resolve("src/public"));
+
+
 app.use(express.static(path.resolve("src/public")));
 app.use(express.static(path.resolve("node_modules/bootstrap/dist")));
 
@@ -76,14 +81,22 @@ app.get("/",(req,res)=>{
      res.cookie("app","aaa",{httpOnly:true});
      res.setHeader('Content-Type','text/html');
      // res.status(200).send("Hello Express");
+     // res.status(200).send(req.ip);
      // res.status(200).send(req.cookies);
      // res.status(200).send(req.signedCookies);
-     res.status(200).send(req.sessionID);
-     
+     // res.status(200).send(req.sessionID);
+     res.render("index.ejs",{title:"EJS",user:{name:"user",id:22},cars:["swift","brezza","baleno","alto"]})
 });
 app.get("/about",(req,res)=>{
      res.setHeader('Content-Type','text/html')
-     res.status(200).send("About Us");
+     // res.status(200).send("About Us");
+     res.status(200).render("about.ejs",{title:"About Us"});
+});
+
+app.get("/contact",(req,res)=>{
+     // res.status(200).send("contact us");
+     res.setHeader('Content-Type','text/html');
+     res.status(200).render("contact.ejs",{title:"Contact Us"});
 });
 
 app.post("/post",(req,res)=>{
@@ -106,9 +119,7 @@ app.post("/login",(req,res)=>{
 });
 
 
-app.get("/contact",(req,res)=>{
-     res.status(200).send("contact us")
-});
+
 
 app.get("/contact.php",(req,res)=>{
      res.status(200).redirect("/contact")
